@@ -77,61 +77,8 @@ class FileRepository:
 
         return False
 
-    #거래객체 수정
-    def update_transaction(self, updated_transaction: Transaction) -> bool:
-        transactions = list(self.load_transactions())
 
-        for index, transaction in enumerate(transactions):
-            if transaction.id == updated_transaction.id:
-                transactions[index] = updated_transaction
-
-                with open(self.transactions_file, "w", encoding="utf-8") as file:
-                    for saved_transaction in transactions:
-                        data = {
-                            "id": saved_transaction.id,
-                            "type": saved_transaction.type,
-                            "date": saved_transaction.date,
-                            "amount": saved_transaction.amount,
-                            "category": saved_transaction.category,
-                            "memo": saved_transaction.memo,
-                            "tags": saved_transaction.tags
-                        }
-                        file.write(json.dumps(data, ensure_ascii=False) + "\n")
-
-                return True
-            
-        return False
-
-
-    #거래객체 삭제
-    def delete_transaction(self, transaction_id: str) -> bool:
-        transactions = list(self.load_transactions())
-
-        filtered_transactions = [
-            transaction
-            for transaction in transactions
-            if transaction.id != transaction_id
-        ]
-
-        if len(transactions) == len(filtered_transactions):
-            return False
-
-        with open(self.transactions_file, "w", encoding="utf-8") as file:
-            for transaction in filtered_transactions:
-                data = {
-                "id": transaction.id,
-                "type": transaction.type,
-                "date": transaction.date,
-                "amount": transaction.amount,
-                "category": transaction.category,
-                "memo": transaction.memo,
-                "tags": transaction.tags
-            }
-            file.write(json.dumps(data, ensure_ascii=False) + "\n")
-
-        return True
-
-    #거래객체 임시저장
+    #거래객체 수정, 삭제 시 임시파일 생성(수정, 저장 공통 메서드)
     def _write_transactions(self, transactions: list[Transaction]) -> None:
         temporary_file = self.transactions_file.with_name(
             self.transactions_file.name + ".tmp"
@@ -154,6 +101,39 @@ class FileRepository:
         temporary_file.replace(self.transactions_file)
 
 
+    #거래객체 수정
+    def update_transaction(self, updated_transaction: Transaction) -> bool:
+        transactions = list(self.load_transactions())
+
+        for index, transaction in enumerate(transactions):
+            if transaction.id == updated_transaction.id:
+                transactions[index] = updated_transaction
+
+                self._write_transactions(transaction)
+
+                return True
+            
+        return False
+
+
+    #거래객체 삭제
+    def delete_transaction(self, transaction_id: str) -> bool:
+        transactions = list(self.load_transactions())
+
+        filtered_transactions = [
+            transaction
+            for transaction in transactions
+            if transaction.id != transaction_id
+        ]
+
+        if len(transactions) == len(filtered_transactions):
+            return False
+
+        self._write_transactions(filtered_transactions)
+
+        return True
+
+   
     #카테고리 저장
     def save_category(self, category: Category) -> bool:
         if self.category_exists(category.name):
@@ -167,6 +147,7 @@ class FileRepository:
             file.write(json.dumps(data, ensure_ascii=False) + "\n")
 
         return True
+
 
 
     #카테고리 조회
@@ -188,6 +169,33 @@ class FileRepository:
                 return True
 
         return False
+
+    #카테고리 삭제
+    def delete_category(self, name: str) -> bool:
+        categories = list(self.load_categories())
+
+        filtered_categories = [
+            category
+            for category in categories
+            if category.name != name
+        ]
+
+        if len(categories) == len(filtered_categories):
+            return False
+
+        temporary_file = self.categories_file.with_name(
+            self.categories_file.name + ".tmp"
+        )
+
+        with open(temporary_file, "w", encoding="utf-8") as file:
+            for category in filtered_categories:
+                data = {"name": category.name}
+                file.write(json.dumps(data, ensure_ascii=False) + "\n")
+
+        temporary_file.replace(self.categories_file)
+
+        return True
+
 
 
     #예산 저장 (기존 예산이 있다면 수정 저장하는 구조)
