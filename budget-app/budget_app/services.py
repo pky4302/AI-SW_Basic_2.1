@@ -94,6 +94,54 @@ class TransactionService:
 
         return transaction
 
+    #거래 수정
+    def update_transaction(
+            self,
+            transaction_id: str,
+            date: str,
+            transaction_type: str,
+            amount: int,
+            category_name: str,
+            memo: str = "",
+            tags: list[str] | None = None
+    ) -> Transaction | None:
+
+        transaction = self.repository.get_transaction(transaction_id)
+
+        if transaction is None:
+            return None
+
+        if not self.validate_transaction(
+            date,
+            transaction_type,
+            amount,
+            category_name
+        ):
+            return None
+
+        transaction.date = date
+        transaction.type = transaction_type
+        transaction.amount = amount
+        transaction.category = category_name
+        transaction.memo = memo
+        transaction.tags = tags if tags is not None else []
+
+        if not self.repository.update_transaction(transaction):
+            return None
+
+        return transaction
+
+    #거래 삭제
+    def delete_transaction(self, transaction_id: str) -> bool:
+        transaction = self.repository.get_transaction(transaction_id)
+
+        if transaction is None:
+            return False
+
+        return self.repository.delete_transaction(transaction_id)
+
+        
+
 
 class CategoryService:
 
@@ -213,8 +261,8 @@ class SummaryService:
         category_totals = self.calculate_category_expenses(month)
 
         sorted_categories = sorted(
-            category_totals.items(),
-            key=lambda item: item[1],
+            category_totals.items(), #딕셔너리 -> 튜플
+            key=lambda item: item[1], #튜플 두번째기준
             reverse=True
         )
 
@@ -225,12 +273,27 @@ class SummaryService:
     def get_summary(self, month: str, top_n: int = 3) -> dict:
         income, expense = self.calculate_totals(month)
 
+        budget = self.repository.get_budget(month)
+
+        has_data = any(self.get_month_transactions(month))
+
+        budget_usage_rate = None
+        budget_exceeded = False
+
+        if budget is not None:
+            budget_usage_rate = expense / budget.amount * 100
+            budget_exceeded = expense > budget.amount
+
         return {
             "month": month,
+            "has_data": has_data,
             "income": income,
             "expense": expense,
             "balance": income - expense,
-            "top_categories": self.get_top_categories(month, top_n)
+            "top_categories": self.get_top_categories(month, top_n),
+            "budget_amount": budget.amount if budget else None,
+            "budget_usage_rate": budget_usage_rate,
+            "budget_exceeded": budget_exceeded
         }
 
     #

@@ -1,26 +1,34 @@
 from budget_app.models import Transaction, Category
-from budget_app.services import TransactionService, CategoryService, BudgetService
+from budget_app.services import TransactionService, CategoryService, BudgetService, SummaryService
 from budget_app.repository import FileRepository
 
 def main():
     repository = FileRepository()
-    service = CategoryService(repository)
+    service = TransactionService(repository)
 
+    # 삭제할 거래 조회
+    transaction = next(repository.load_transactions(), None)
 
-    service = BudgetService(repository)
-
-    # 예산 설정
-    result = service.set_budget("2026-12", 500000)
-
-    print("예산 설정 결과:", result)
-
-    # 예산 조회
-    budget = service.get_budget("2026-12")
-
-    if budget:
-        print(f"{budget.month} 예산: {budget.amount}원")
+    if transaction is None:
+        print("삭제할 거래가 없습니다.")
     else:
-        print("설정된 예산이 없습니다.")
+        result = service.delete_transaction(transaction.id)
+
+        if result:
+            print(f"삭제 성공: {transaction.id}")
+        else:
+            print("삭제 실패")
+
+        # 삭제된 거래가 실제로 없는지 확인
+        deleted_transaction = repository.get_transaction(transaction.id)
+
+        if deleted_transaction is None:
+            print("삭제 확인 완료")
+        else:
+            print("삭제 확인 실패")
+
+
+    
     
 if __name__=="__main__":
     main()

@@ -61,6 +61,12 @@ class FileRepository:
     #값을 하나씩 전달하고 실행을 잠시 멈춤.
     #다음 데이터 요청하면 멈췄던 위치부터 다시 실행 => 제너레이터
 
+    #거래객체 최신 조회
+    # def load_transactios_latest(self):
+    #     with open(self.transactions.file, "rb") as file:
+    #         file.seek(0, 2)
+    #         position = file.tell()
+
     #거래상세조회
     def get_transaction(self, transaction_id: str) -> Transaction | None:
         for transaction in self.load_transactions():
@@ -109,7 +115,7 @@ class FileRepository:
             if transaction.id == updated_transaction.id:
                 transactions[index] = updated_transaction
 
-                self._write_transactions(transaction)
+                self._write_transactions(transactions)
 
                 return True
             
