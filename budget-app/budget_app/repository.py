@@ -20,52 +20,75 @@ class FileRepository:
         self.budgets_file.touch(exist_ok=True)
 
     #거래객체 저장
-    def save_transaction(self, transaction: Transaction) -> None: #함수반환값없음
+    def save_transaction(self, transaction: Transaction) -> bool:
         if self.transaction_exists(transaction.id):
             return False
         
-        data = {
-            "id": transaction.id,
-            "type": transaction.type,
-            "date": transaction.date,
-            "amount": transaction.amount,
-            "category": transaction.category,
-            "memo": transaction.memo,
-            "tags": transaction.tags
-        }
+        transactions = list(self.load_transactions())
 
-        with open(self.transactions_file, "a", encoding="utf-8") as file:
-            file.write(json.dumps(data, ensure_ascii=False) + "\n")
+        transactions.append(transaction)
+
+        transactions.sort(
+            key=lambda item: item.date,
+            reverse=True
+        )
+
+        self._write_transactions(transactions)
 
         return True
+
+    #여러거래객체 저장(CSV저장시)
+    def save_transactions(self, new_transasction: list[Transaction]) -> bool:
+        transactions = list(self.load_transactions())
+
+        existing_ids = {
+            transaction.id
+            for transaction in transactions
+        }
+
+        new_ids = set()
+
+        for transaction in new_transasction:
+            if transaction.id in existing_ids or transaction.id in new_ids:
+                return False
+
+            new_ids.add(transaction.id)
+
+        transactions.extend(new_transasction)
+
+        transactions.sort(
+            key=lambda item: item.date,
+            reverse=True
+        )
+
+        self._write_transactions(transactions)
 
     #거래객체 조회
     def load_transactions(self) -> Iterator[Transaction]: #객체를 하나씩 꺼낼 수 있는 반복자
         with open(self.transactions_file, "r", encoding="utf-8") as file:
             for line in file:
-                data = json.loads(line)
-
-                transaction = Transaction(  #객체변환
-                    id=data["id"],
-                    type=data["type"],
-                    date=data["date"],
-                    amount=data["amount"],
-                    category=data["category"],
-                    memo=data["memo"],
-                    tags=data["tags"]
-                )
-
+                transaction = self._parse_transaction(line)
                 yield transaction
 
     #return 대신 yield
     #값을 하나씩 전달하고 실행을 잠시 멈춤.
     #다음 데이터 요청하면 멈췄던 위치부터 다시 실행 => 제너레이터
 
-    #거래객체 최신 조회
-    # def load_transactios_latest(self):
-    #     with open(self.transactions.file, "rb") as file:
-    #         file.seek(0, 2)
-    #         position = file.tell()
+                    
+    #json을 거래객체로 변환하는 공통함수
+    def _parse_transaction(self, line: str) -> Transaction:
+        data = json.loads(line)
+
+        return Transaction(
+            id=data["id"],
+            type=data["type"],
+            date=data["date"],
+            amount=data["amount"],
+            category=data["category"],
+            memo=data["memo"],
+            tags=data["tags"]
+        )
+
 
     #거래상세조회
     def get_transaction(self, transaction_id: str) -> Transaction | None:
@@ -84,7 +107,7 @@ class FileRepository:
         return False
 
 
-    #거래객체 수정, 삭제 시 임시파일 생성(수정, 저장 공통 메서드)
+    #거래객체 저장, 수정, 삭제 시 임시파일 생성(수정, 저장 공통 메서드)
     def _write_transactions(self, transactions: list[Transaction]) -> None:
         temporary_file = self.transactions_file.with_name(
             self.transactions_file.name + ".tmp"

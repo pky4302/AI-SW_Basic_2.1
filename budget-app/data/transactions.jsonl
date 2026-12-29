@@ -1,2 +1,8 @@
 {"id": "TX-000002", "type": "expense", "date": "2026-12-25", "amount": 20000, "category": "product", "memo": "상품", "tags": ["tool"]}
+{"id": "TEST-002", "type": "expense", "date": "2026-12-25", "amount": 20000, "category": "food", "memo": "", "tags": []}
+{"id": "TEST-003", "type": "expense", "date": "2026-12-22", "amount": 15000, "category": "food", "memo": "", "tags": []}
+{"id": "TEST-001", "type": "expense", "date": "2026-12-20", "amount": 10000, "category": "food", "memo": "", "tags": []}
 {"id": "TX-b274f404-b334-412f-8b75-c71f92adc0f5", "type": "expense", "date": "2026-11-27", "amount": 15000, "category": "food", "memo": "점심 식사", "tags": ["meal", "lunch"]}
+{"id": "TX-e0b6becf-3adc-4bd2-a0c5-1f31597ef70e", "type": "expense", "date": "2026-10-28", "amount": 30000, "category": "product", "memo": "저녁", "tags": ["dinner"]}
+{"id": "TX-73c2d7da-4408-4734-bff7-121503f22d80", "type": "expense", "date": "2026-10-26", "amount": 15000, "category": "product", "memo": "점심", "tags": ["meal"]}
+{"id": "TX-40fb15b7-0e03-4614-a787-d056d54b6c4d", "type": "expense", "date": "2026-10-25", "amount": 20000, "category": "product", "memo": "상품", "tags": ["tool", "book"]}

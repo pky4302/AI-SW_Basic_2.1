@@ -1,4 +1,5 @@
 import uuid
+import csv
 from typing import Iterator
 from datetime import datetime
 from budget_app.models import Transaction, Category, Budget
@@ -93,6 +94,24 @@ class TransactionService:
             return None
 
         return transaction
+
+    #거래 일괄 저장(CSV저장시)
+    def add_transactions(
+            self,
+            transactions: list[Transaction]
+    ) -> bool:
+
+        for transaction in transactions:
+            if not self.validate_transaction(
+                transaction.date,
+                transaction.type,
+                transaction.amount,
+                transaction.category
+            ):
+                return False
+
+        return self.repository.save_transactions(transactions)
+
 
     #거래 수정
     def update_transaction(
@@ -296,4 +315,179 @@ class SummaryService:
             "budget_exceeded": budget_exceeded
         }
 
-    #
+
+
+class TransactionListService:
+    def __init__(self, repository: FileRepository):
+        self.repository = repository
+
+    def get_transactions(self, limit: int = 10) -> Iterator[Transaction]:
+
+        count = 0
+
+        for transaction in self.repository.load_transactions():
+            if count >= limit:
+                break
+
+            yield transaction
+            count += 1
+
+
+class TransactionSearchService:
+    def __init__(self, repository: FileRepository):
+        self.repository = repository
+
+    def search_transactions(
+            self,
+            start_date: str | None = None,
+            end_date: str | None = None,
+            category: str | None = None,
+            transaction_type: str | None = None,
+            keyword: str | None = None,
+            tag: str | None = None 
+    ) -> Iterator[Transaction]:
+
+        for transaction in self.repository.load_transactions():
+            if start_date and transaction.date < start_date:
+                continue
+
+            if end_date and transaction.date > end_date:
+                continue
+
+            if category and transaction.category != category:
+                continue
+
+            if transaction_type and transaction.type != transaction_type:
+                continue
+
+            if keyword and keyword.lower() not in transaction.memo.lower():
+                continue
+
+            if tag and tag not in transaction.tags:
+                continue
+
+            yield transaction
+
+
+class ExportService:
+    def __init__(self, repository: FileRepository):
+        self.repository = repository
+
+    def export_transactions(
+            self,
+            output_path: str,
+            month: str | None = None,
+            start_date: str | None = None,
+            end_date: str | None = None
+    ) -> int:
+
+        if month is None and (start_date is None or end_date is None):
+            raise ValueError("월 또는 시작 날짜와 종료 날짜를 입력해야 합니다.")
+
+        if month is not None and (start_date is not None or end_date is not None):
+            raise ValueError("월별 내보내기와 기간별 내보내기는 구분해서 입력해야 합니다.")
+
+        count = 0
+
+        with open(output_path, "w", encoding="utf-8") as file:
+            writer = csv.writer(file)
+
+            writer.writerow(
+                [
+                    "date",
+                    "type",
+                    "category",
+                    "amount",
+                    "memo",
+                    "tags"
+                ]
+            )
+
+            for transaction in self.repository.load_transactions():
+                if month and not transaction.date.startswith(month):
+                    continue
+
+                if start_date and transaction.date < start_date:
+                    continue
+
+                if end_date and transaction.date > end_date:
+                    continue
+
+                writer.writerow(
+                    [
+                        transaction.date,
+                        transaction.type,
+                        transaction.category,
+                        transaction.amount,
+                        transaction.memo,
+                        ",".join(transaction.tags)
+                    ]
+                )
+
+                count += 1
+
+        return count
+
+
+class ImportService:
+    def __init__(self, transaction_service: TransactionService):
+        self.transaction_service = transaction_service
+
+    def import_transactions(self, input_path: str) -> tuple[int, int]:
+        imported = 0
+        skipped = 0
+
+        try:
+            with open(input_path, "r", encoding="utf-8", newline="") as file:
+                reader = csv.DictReader(file)
+
+                required_colums = {
+                    "date",
+                    "type",
+                    "category",
+                    "amount"
+                }
+
+                if reader.fieldnames is None:
+                    raise ValueError("CSV 파일에 헤더가 없습니다.")
+
+                missing_columns = required_colums - set(reader.fieldnames)
+
+                if missing_columns:
+                    raise ValueError(
+                        f"CSV필수 컬럼이 누락되었습니다.: {', '.join(sorted(missing_columns))}"
+                    )
+
+
+                for row in reader:
+                    try:
+                        transaction = self.transaction_service.add_transaction(
+                            date=row["date"],
+                            transaction_type=row["type"],
+                            category_name=row["category"],
+                            amount=int(row["amount"]),
+                            memo=row.get("memo", ""),
+                            tags=[
+                                tag.strip()
+                                for tag in row.get("tags", "").split(",")
+                                if tag.strip()
+                            ]
+                        )
+
+                        if transaction is None:
+                            skipped += 1
+
+                        else:
+                            imported += 1
+
+                    except (ValueError, KeyError):
+                        skipped += 1
+
+        except FileNotFoundError:
+            raise ValueError(f"CSV 파일을 찾을 수 없습니다: {input_path}")
+
+        except PermissionError:
+            raise ValueError(f"CSV 파일을 읽을 권한이 없습니다: {input_path}")
+
+
+        return imported, skipped
