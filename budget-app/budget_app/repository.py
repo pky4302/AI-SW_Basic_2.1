@@ -63,6 +63,8 @@ class FileRepository:
 
         self._write_transactions(transactions)
 
+        return True
+
     #거래객체 조회
     def load_transactions(self) -> Iterator[Transaction]: #객체를 하나씩 꺼낼 수 있는 반복자
         with open(self.transactions_file, "r", encoding="utf-8") as file:

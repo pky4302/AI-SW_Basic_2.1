@@ -160,7 +160,9 @@ class TransactionService:
         return self.repository.delete_transaction(transaction_id)
 
         
-
+    #거래상세조회
+    def get_transaction(self, transaction_id: str) -> Transaction | None:
+        return self.repository.get_transaction(transaction_id)
 
 class CategoryService:
 
@@ -436,6 +438,7 @@ class ImportService:
     def import_transactions(self, input_path: str) -> tuple[int, int]:
         imported = 0
         skipped = 0
+        new_transactions = []
 
         try:
             with open(input_path, "r", encoding="utf-8", newline="") as file:
@@ -460,12 +463,32 @@ class ImportService:
 
 
                 for row in reader:
+                    if None in row:
+                        skipped += 1
+                        continue
+
+                    if any(not (row.get(column) or "").strip() for column in required_colums):
+                        skipped += 1
+                        continue
+
                     try:
-                        transaction = self.transaction_service.add_transaction(
+                        amount = int(row["amount"])
+
+                        if not self.transaction_service.validate_transaction(
+                            row["date"],
+                            row["type"],
+                            amount,
+                            row["category"]
+                        ):
+                            skipped += 1
+                            continue
+
+                        transaction = Transaction(
+                            id=self.transaction_service.generate_transaction_id(),
+                            type=row["type"],
                             date=row["date"],
-                            transaction_type=row["type"],
-                            category_name=row["category"],
-                            amount=int(row["amount"]),
+                            amount=amount,
+                            category=row["category"],
                             memo=row.get("memo", ""),
                             tags=[
                                 tag.strip()
@@ -474,11 +497,7 @@ class ImportService:
                             ]
                         )
 
-                        if transaction is None:
-                            skipped += 1
-
-                        else:
-                            imported += 1
+                        new_transactions.append(transaction)
 
                     except (ValueError, KeyError):
                         skipped += 1
@@ -488,6 +507,16 @@ class ImportService:
 
         except PermissionError:
             raise ValueError(f"CSV 파일을 읽을 권한이 없습니다: {input_path}")
+
+        except UnicodeDecodeError:
+            raise ValueError("CSV 파일의 인코딩이 UTF-8이 아닙니다.")
+
+        if new_transactions:
+            if self.transaction_service.add_transactions(new_transactions):
+                imported = len(new_transactions)
+
+            else:
+                skipped += len(new_transactions)
 
 
         return imported, skipped
