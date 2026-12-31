@@ -1,3 +1,4 @@
+{"id": "TX-b1046e2e-65af-4598-a42f-7afe8057f9e7", "type": "income", "date": "2027-01-01", "amount": 10, "category": "product", "memo": "test", "tags": ["test"]}
 {"id": "dummy-012", "type": "expense", "date": "2026-12-28", "amount": 30000, "category": "식비", "memo": "연말 모임", "tags": ["모임", "외식"]}
 {"id": "dummy-011", "type": "expense", "date": "2026-12-25", "amount": 70000, "category": "문화생활", "memo": "영화 및 공연 관람", "tags": ["문화", "여가"]}
 {"id": "dummy-010", "type": "expense", "date": "2026-12-22", "amount": 25000, "category": "식비", "memo": "점심 식사", "tags": ["점심"]}
@@ -10,4 +11,7 @@
 {"id": "dummy-003", "type": "expense", "date": "2026-12-03", "amount": 45000, "category": "교통비", "memo": "대중교통 충전", "tags": ["교통"]}
 {"id": "dummy-002", "type": "expense", "date": "2026-12-02", "amount": 1000, "category": "food", "memo": "저녁", "tags": ["저녁", "집밥"]}
 {"id": "TX-7ad9e905-b1c8-4ec6-8ece-251f259df089", "type": "expense", "date": "2026-10-28", "amount": 30000, "category": "product", "memo": "저녁", "tags": ["dinner"]}
-{"id": "TX-acf85c66-e6d2-4d6e-9a55-fb11fc5ab23e", "type": "expense", "date": "2026-10-26", "amount": 15000, "category": "product", "memo": "점심", "tags": ["meal"]}
+{"id": "TX-46c21bee-4186-4064-a779-917764d77a41", "type": "expense", "date": "2026-10-28", "amount": 30000, "category": "product", "memo": "저녁", "tags": ["dinner"]}
+{"id": "TX-a6ce0b36-283c-4553-a352-1aa4f633ffe5", "type": "expense", "date": "2026-10-28", "amount": 30000, "category": "product", "memo": "저녁", "tags": ["dinner"]}
+{"id": "TX-964162a3-3aa7-4ec9-aeec-d27150033c2e", "type": "expense", "date": "2026-10-26", "amount": 15000, "category": "product", "memo": "점심", "tags": ["meal"]}
+{"id": "TX-e22b7f80-06aa-47eb-8b15-80984bc31f6c", "type": "expense", "date": "2026-10-26", "amount": 15000, "category": "product", "memo": "점심", "tags": ["meal"]}

@@ -68,9 +68,16 @@ class FileRepository:
     #거래객체 조회
     def load_transactions(self) -> Iterator[Transaction]: #객체를 하나씩 꺼낼 수 있는 반복자
         with open(self.transactions_file, "r", encoding="utf-8") as file:
-            for line in file:
-                transaction = self._parse_transaction(line)
-                yield transaction
+            for line_number, line in enumerate(file, start=1):
+                try:
+                    transaction = self._parse_transaction(line)
+                    yield transaction
+
+                except (json.JSONDecodeError, KeyError, TypeError) as error:
+                    print(
+                        f"[오류] {line_number}번째 거래 데이터를 읽을 수 없습니다: {error}"
+                    )
+                    continue
 
     #return 대신 yield
     #값을 하나씩 전달하고 실행을 잠시 멈춤.
@@ -183,15 +190,22 @@ class FileRepository:
 
     #카테고리 조회
     def load_categories(self) -> Iterator[Category]:
-        with open(self.categories_file, "r", encoding="utf=8") as file:
-            for line in file:
-                data = json.loads(line)
+        with open(self.categories_file, "r", encoding="utf-8") as file:
+            for line_number, line in enumerate(file, start=1):
+                try:
+                    data = json.loads(line)
 
-                category = Category(
-                    name=data["name"]
-                )
+                    category = Category(
+                        name=data["name"]
+                    )
 
-                yield category
+                    yield category
+
+                except (json.JSONDecodeError, KeyError, TypeError) as error:
+                    print(
+                        f"[오류] {line_number}번째 카테고리 데이터를 읽을 수 없습니다: {error}"
+                    )
+                    continue
 
     #카테고리 중복검사
     def category_exists(self, name: str) -> bool:
@@ -257,15 +271,21 @@ class FileRepository:
     #예산 조회
     def load_budgets(self) -> Iterator[Budget]:
         with open(self.budgets_file, "r", encoding="utf-8") as file:
-            for line in file:
-                data = json.loads(line)
+            for line_number, line in enumerate(file, start=1):
+                try:
+                    data = json.loads(line)
 
-                budget = Budget(
-                    month=data["month"],
-                    amount=data["amount"]
-                )
+                    budget = Budget(
+                        month=data["month"],
+                        amount=data["amount"]
+                    )
 
-                yield budget
+                    yield budget
+                except (json.JSONDecodeError, KeyError, TypeError) as error:
+                    print(
+                        f"[오류] {line_number}번째 예산 데이터를 읽을 수 없습니다: {error}"
+                    )
+                    continue
 
     #예산 특정 월 조회
     def get_budget(self, month:str) -> Budget | None:

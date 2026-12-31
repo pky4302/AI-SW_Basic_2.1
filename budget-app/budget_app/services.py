@@ -13,24 +13,43 @@ class TransactionService:
         
 
     #날짜검증
-    def validate_date(self, date: str) -> bool:
+    def validate_date(self, date: str) -> None:
+        if not isinstance(date, str):
+            raise ValueError("날짜는 문자열이어야 합니다.")
+
         try:
             datetime.strptime(date, "%Y-%m-%d")
             return True
         except ValueError:
-            return False
+            raise ValueError("날짜 형식이 올바르지 않습니다. (YYYY-MM-DD)")
 
     #타입검증
-    def validate_type(self, transaction_type: str) -> bool:
-        return transaction_type in ("income", "expense")
+    def validate_type(self, transaction_type: str) -> None:
+        if not isinstance(transaction_type, str):
+            raise ValueError("거래 타입은 문자열이어야 합니다.")
+
+        if transaction_type not in ("income", "expense"):
+            raise ValueError(
+                "거래 타입이 올바르지 않습니다. (income/expense)"
+            )
 
     #금액검증
-    def validate_amount(self, amount: int) -> bool:
-        return isinstance(amount, int) and not isinstance(amount, bool) and amount > 0
+    def validate_amount(self, amount: int) -> None:
+        if not isinstance(amount, int) or isinstance(amount, bool):
+            raise ValueError("금액은 정수로 입력해야 합니다.")
+
+        if amount <= 0:
+            raise ValueError("금액은 0보다 큰 양수여야 합니다.")
 
     #카테고리검증
-    def validate_category(self, category_name: str) -> bool:
-        return self.repository.category_exists(category_name)
+    def validate_category(self, category_name: str) -> None:
+        if not isinstance(category_name, str) or not category_name.strip():
+            raise ValueError("카테고리명을 입력해야 합니다.")
+
+        if not self.repository.category_exists(category_name):
+            raise ValueError(
+                f"등록되지 않은 카테고리입니다: {category_name}"
+            )
 
     #거래입력검증
     def validate_transaction(
@@ -38,23 +57,27 @@ class TransactionService:
             date: str,
             transaction_type: str,
             amount: int,
-            category_name: str
-    ) -> bool:
+            category_name: str,
+            memo: str ="",
+            tags: list[str] | None = None
+    ) -> None:
 
-        if not self.validate_date(date):
-            return False
+        self.validate_date(date)
+        self.validate_type(transaction_type)
+        self.validate_amount(amount)
+        self.validate_category(category_name)
 
-        if not self.validate_type(transaction_type):
-            return False
+        if not isinstance(memo, str):
+            raise ValueError("메모는 문자열이어야 합니다.")
 
-        if not self.validate_amount(amount):
-            return False
+        if tags is not None:
+            if not isinstance(tags, list):
+                raise ValueError("태그는 문자열 목록이어야 합니다.")
 
-        if not self.validate_category(category_name):
-            return False
+            if not all(isinstance(tag, str) for tag in tags):
+                raise ValueError("각 태그는 문자열이어야 합니다.")
 
-        return True
-
+       
     #거래id자동생성
     def generate_transaction_id(self) -> str:
         return f"TX-{uuid.uuid4()}"
@@ -71,13 +94,14 @@ class TransactionService:
             tags: list[str] | None = None
     ) -> Transaction | None:
 
-        if not self.validate_transaction(
+        self.validate_transaction(
             date,
             transaction_type,
             amount,
-            category_name
-        ):
-            return None
+            category_name,
+            memo,
+            tags
+        )
 
         transaction = Transaction(
             id= self.generate_transaction_id(),
@@ -102,13 +126,14 @@ class TransactionService:
     ) -> bool:
 
         for transaction in transactions:
-            if not self.validate_transaction(
+           self.validate_transaction(
                 transaction.date,
                 transaction.type,
                 transaction.amount,
-                transaction.category
-            ):
-                return False
+                transaction.category,
+                transaction.memo,
+                transaction.tags
+            )
 
         return self.repository.save_transactions(transactions)
 
@@ -130,13 +155,14 @@ class TransactionService:
         if transaction is None:
             return None
 
-        if not self.validate_transaction(
+        self.validate_transaction(
             date,
             transaction_type,
             amount,
-            category_name
-        ):
-            return None
+            category_name,
+            memo,
+            tags
+        )
 
         transaction.date = date
         transaction.type = transaction_type
@@ -172,8 +198,11 @@ class CategoryService:
 
     #카테고리 추가
     def add_category(self, name: str) -> bool:
+        if not isinstance(name, str):
+            raise ValueError("카테고리명은 문자열이어야 합니다.")
+
         if not name.strip():
-            return False
+            raise ValueError("카테고리명을 입력해야 합니다.")
 
         category = Category(name=name)
 
@@ -186,9 +215,12 @@ class CategoryService:
     #카테고리 삭제
     def remove_category(self, name: str) -> bool:
 
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError("삭제할 카테고리명을 입력해야 합니다.")
+
         for transaction in self.repository.load_transactions():
             if transaction.category == name:
-                return False
+                raise ValueError("거래에서 사용 중인 카테고리는 삭제할 수 없습니다.")
 
         return self.repository.delete_category(name)
 
@@ -203,13 +235,19 @@ class BudgetService:
 
     #예산 저장
     def set_budget(self, month: str, amount: int) -> bool:
+        if not isinstance(month, str):
+            raise ValueError("예산 월은 문자열이어야 합니다.")
+
         try:
             datetime.strptime(month, "%Y-%m")
         except ValueError:
-            return False
+            raise ValueError("월 형식이 올바르지 않습니다. (YYYY-MM)")
 
-        if not isinstance(amount, int) or isinstance(amount, bool) or amount <= 0:
-            return False
+        if not isinstance(amount, int) or isinstance(amount, bool):
+            raise ValueError("예산 금액은 정수로 입력해야 합니다.")
+
+        if amount <= 0:
+            raise ValueError("예산 금액은 0보다 커야 합니다.")
 
         budget = Budget(
             month=month,
@@ -389,6 +427,14 @@ class ExportService:
         if month is not None and (start_date is not None or end_date is not None):
             raise ValueError("월별 내보내기와 기간별 내보내기는 구분해서 입력해야 합니다.")
 
+        if month is not None:
+            try:
+                datetime.strptime(month, "%Y-%m")
+            except ValueError:
+                raise ValueError("월 형식이 올바르지 않습니다. (YYYY-MM)")
+
+        
+        
         count = 0
 
         with open(output_path, "w", encoding="utf-8") as file:
@@ -474,14 +520,21 @@ class ImportService:
                     try:
                         amount = int(row["amount"])
 
-                        if not self.transaction_service.validate_transaction(
+                        memo = row.get("memo", "")
+                        tags = [
+                            tag.strip()
+                            for tag in row.get("tags", "").split(",")
+                            if tag.strip()
+                        ]
+
+                        self.transaction_service.validate_transaction(
                             row["date"],
                             row["type"],
                             amount,
-                            row["category"]
-                        ):
-                            skipped += 1
-                            continue
+                            row["category"],
+                            memo,
+                            tags
+                        )
 
                         transaction = Transaction(
                             id=self.transaction_service.generate_transaction_id(),
@@ -499,8 +552,9 @@ class ImportService:
 
                         new_transactions.append(transaction)
 
-                    except (ValueError, KeyError):
+                    except (ValueError, KeyError) as error:
                         skipped += 1
+                        print(f"[가져오기 건너뜀] {reader.line_num}번째 행: {error}")
 
         except FileNotFoundError:
             raise ValueError(f"CSV 파일을 찾을 수 없습니다: {input_path}")

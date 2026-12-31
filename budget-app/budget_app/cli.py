@@ -10,29 +10,23 @@ from budget_app.services import (
     ImportService,
     ExportService,
 )
+from budget_app.decorators import log_execution
 
 
 class BudgetCLI:
 
     def __init__(self):
-        repository = FileRepository()
-
-        self.transaction_service = TransactionService(repository)
-        self.category_service = CategoryService(repository)
-        self.budget_service = BudgetService(repository)
-        self.summary_service = SummaryService(repository)
-        self.transaction_list_service = TransactionListService(repository)
-        self.transaction_search_service = TransactionSearchService(repository)
-
-        self.import_service = ImportService(self.transaction_service)
-        self.export_service = ExportService(repository)
-
-
         self.parser = argparse.ArgumentParser(add_help=False)
+        # self.parser.add_argument(
+        #     "-help",
+        #     action="help",
+        #     help="사용 방법 출력"
+        # )
+
         self.parser.add_argument(
-            "-help",
-            action="help",
-            help="사용 방법 출력"
+            "-data-dir",
+            default="data",
+            help="데이터 저장 폴더 경로 (기본값: data)"
         )
 
         self.subparsers = self.parser.add_subparsers(dest="command", required=True)
@@ -118,21 +112,24 @@ class BudgetCLI:
 
 
         
-        update_parser = self.subparsers.add_parser("update")
+        update_parser = self.subparsers.add_parser("update", add_help=False)
+        self.add_help_argument(update_parser)
         update_parser.add_argument(
             "-id",
             required=True,
             help="수정할 거래 ID"
         )
 
-        delete_parser = self.subparsers.add_parser("delete")
+        delete_parser = self.subparsers.add_parser("delete", add_help=False)
+        self.add_help_argument(delete_parser)
         delete_parser.add_argument(
             "-id",
             required=True,
             help="삭제할 거래 ID"
         )
 
-        import_parser = self.subparsers.add_parser("import")
+        import_parser = self.subparsers.add_parser("import", add_help=False)
+        self.add_help_argument(import_parser)
         import_parser.add_argument(
             "-from",
             dest="input_path",
@@ -140,7 +137,8 @@ class BudgetCLI:
             help="가져올 CSV 파일 경로"
         )
 
-        export_parser = self.subparsers.add_parser("export")
+        export_parser = self.subparsers.add_parser("export", add_help=False)
+        self.add_help_argument(export_parser)
         export_parser.add_argument(
             "-out",
             required=True,
@@ -164,7 +162,22 @@ class BudgetCLI:
             help="종료 날짜 (YYYY-MM-DD)"
         )
 
-    
+        self.args = self.parse_args()
+
+        repository = FileRepository(data_dir=self.args.data_dir)
+        
+        self.transaction_service = TransactionService(repository)
+        self.category_service = CategoryService(repository)
+        self.budget_service = BudgetService(repository)
+        self.summary_service = SummaryService(repository)
+        self.transaction_list_service = TransactionListService(repository)
+        self.transaction_search_service = TransactionSearchService(repository)
+        
+        self.import_service = ImportService(self.transaction_service)
+        self.export_service = ExportService(repository)
+
+        
+
 
     #명령어 등록
     def parse_args(self) -> argparse.Namespace:
@@ -180,7 +193,7 @@ class BudgetCLI:
 
     #CLI 실행
     def run(self):
-        args = self.parse_args()
+        args = self.args
         if args.command == "add":
             self.add_transaction()
 
@@ -223,7 +236,9 @@ class BudgetCLI:
             )
 
 
+
     #거래추가
+    @log_execution
     def add_transaction(self):
         
 
@@ -247,20 +262,24 @@ class BudgetCLI:
             if tag.strip()
         ]
 
-        transaction = self.transaction_service.add_transaction(
-            date=date,
-            transaction_type=transaction_type,
-            amount=amount,
-            category_name=category,
-            memo=memo,
-            tags=tags
-        )
+        try:
+            transaction = self.transaction_service.add_transaction(
+                date=date,
+                transaction_type=transaction_type,
+                amount=amount,
+                category_name=category,
+                memo=memo,
+                tags=tags
+            )
+
+        except ValueError as error:
+            print(f"[오류] {error}")
+            return
 
         if transaction:
             print(f"[저장 완료] id={transaction.id}")
-
         else:
-            print("[저장 실패] 입력값과 카테고리를 확인해 주세요.")
+            print("[저장 실패] 거래를 저장하지 못했습니다.")
 
     #거래조회(범위)
     def list_transactions(self, limit: int):
@@ -363,20 +382,26 @@ class BudgetCLI:
         else:
             tags = transaction.tags
 
-        updated_transaction = self.transaction_service.update_transaction(
-            transaction_id=transaction_id,
-            date=date,
-            transaction_type=transaction_type,
-            amount=amount,
-            category_name=category,
-            memo=memo,
-            tags=tags
-        )
+        
+        try:
+            updated_transaction = self.transaction_service.update_transaction(
+                transaction_id=transaction_id,
+                date=date,
+                transaction_type=transaction_type,
+                amount=amount,
+                category_name=category,
+                memo=memo,
+                tags=tags
+            )
+
+        except ValueError as error:
+            print(f"[오류] {error}")
+            return
 
         if updated_transaction:
             print(f"[수정 완료] id={updated_transaction.id}")
         else:
-            print("[수정 실패] 입력값과 카테고리를 확인해 주세요.")
+            print("[수정 실패] 거래를 저장하지 못했습니다.")
 
 
     #거래삭제
@@ -402,21 +427,32 @@ class BudgetCLI:
     def add_category(self):
         name = input("카테고리명: ")
 
-        if self.category_service.add_category(name):
-            print(f"[저장 완료] category={name}")
+        try:
+            result = self.category_service.add_category(name)
+        except ValueError as error:
+            print(f"[오류] {error}")
+            return
 
+        if result:
+            print(f"[저장 완료] category={name}")
         else:
-            print("[저장 실패] 이미 존재하거나 사용할 수 없는 카테고리입니다.")
+            print("[저장 실패] 이미 존재하는 카테고리입니다.")
 
     #카테고리삭제
     def remove_category(self):
         self.list_categories()
         name = input("삭제할 카테고리명: ")
 
-        if self.category_service.remove_category(name):
+        try:
+            result = self.category_service.remove_category(name)
+        except ValueError as error:
+            print(f"[오류] {error}")
+            return
+
+        if result:
             print(f"[삭제 완료] category={name}")
         else:
-            print("[삭제 실패] 존재하지 않거나 거래 내역에서 사용 중인 카테고리입니다.")
+            print("[삭제 실패] 존재하지 않는 카테고리입니다.")
 
    
 
@@ -455,21 +491,36 @@ class BudgetCLI:
 
     #예산설정
     def set_budget(self, month: str, amount: int):
-        result = self.budget_service.set_budget(
-            month=month,
-            amount=amount
-        )
+        try:
+            result = self.budget_service.set_budget(
+                month=month,
+                amount=amount
+            )
+        except ValueError as error:
+            print(f"[오류] {error}")
+            print("[힌트] 월은 YYYY-MM 형식, 금액은 양의 정수로 입력하세요.")
+            return
 
         if result:
             print(f"[저장 완료] {month} 예산 {amount:,}원")
         else:
             print("[오류] 예산 설정에 실패했습니다.")
-            print("[힌트] 월은 YYYY-MM 형식, 금액은 양의 정수로 입력하세요.")
+
 
 
     #CSV 가져오기
     def import_transactions(self, input_path: str):
-        imported, skipped = self.import_service.import_transactions(input_path)
+        try:
+            imported, skipped = self.import_service.import_transactions(input_path)
+
+        except ValueError as error:
+            print(f"[오류] {error}")
+            print("[힌트] CSV 파일 경로, 인코딩, 필수 컬럼을 확인하세요.")
+            return
+
+        except OSError as error:
+            print(f"[파일 오류] CSV 파일을 읽지 못했습니다: {error}")
+            return
 
         print(f"[가져오기 완료] 성공: {imported}건")
         print(f"[가져오기 건너뜀] {skipped}건")
@@ -482,11 +533,21 @@ class BudgetCLI:
             start_date: str | None = None,
             end_date: str | None = None,
     ):
-        exported = self.export_service.export_transactions(
-            output_path=output_path,
-            month=month,
-            start_date=start_date,
-            end_date=end_date
-        )
+        try:
+            exported = self.export_service.export_transactions(
+                output_path=output_path,
+                month=month,
+                start_date=start_date,
+                end_date=end_date
+            )
+        except ValueError as error:
+            print(f"[오류] {error}")
+            return
+        except OSError as error:
+            print(f"[파일 오류] CSV 파일을 저장하지 못했습니다: {error}")
+            print("[힌트] 파일 경로와 쓰기 권한을 확인하세요.")
+            return
 
         print(f"[내보내기 완료] {output_path} ({exported}건)")
+
+        
