@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 from budget_app.models import Transaction, Category, Budget #딕셔너리를 객체로 변환하기 위함.
 from typing import Iterator
+from datetime import datetime
 
 class FileRepository:
 
@@ -29,7 +30,7 @@ class FileRepository:
         transactions.append(transaction)
 
         transactions.sort(
-            key=lambda item: item.date,
+            key=lambda item: (item.date, item.created_at),
             reverse=True
         )
 
@@ -57,7 +58,7 @@ class FileRepository:
         transactions.extend(new_transasction)
 
         transactions.sort(
-            key=lambda item: item.date,
+            key=lambda item: (item.date, item.created_at),
             reverse=True
         )
 
@@ -95,7 +96,8 @@ class FileRepository:
             amount=data["amount"],
             category=data["category"],
             memo=data["memo"],
-            tags=data["tags"]
+            tags=data["tags"],
+            created_at=data.get("created_at") or datetime.now().isoformat()
         )
 
 
@@ -131,7 +133,8 @@ class FileRepository:
                     "amount": transaction.amount,
                     "category": transaction.category,
                     "memo": transaction.memo,
-                    "tags": transaction.tags
+                    "tags": transaction.tags,
+                    "created_at": transaction.created_at
                 }
 
                 file.write(json.dumps(data, ensure_ascii=False) + "\n")
@@ -146,6 +149,11 @@ class FileRepository:
         for index, transaction in enumerate(transactions):
             if transaction.id == updated_transaction.id:
                 transactions[index] = updated_transaction
+
+                transactions.sort(
+                    key=lambda item: (item.date, item.created_at),
+                    reverse=True
+                )
 
                 self._write_transactions(transactions)
 

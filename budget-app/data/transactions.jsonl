@@ -1,20 +1,18 @@
-{"id": "TX-8515f63f-10f0-435e-a78c-417da0748451", "type": "income", "date": "2026-12-31", "amount": 1, "category": "product", "memo": "정렬테스트4", "tags": ["정렬테스트4"]}
-{"id": "TX-ffec6bfa-6347-49b8-85d4-e687abe80732", "type": "income", "date": "2026-12-31", "amount": 100000, "category": "food", "memo": "정렬테스트2", "tags": ["정렬테스트2"]}
-{"id": "TX-8e8fcae1-6c32-4f9b-a36a-6084d8ee24ef", "type": "income", "date": "2026-12-31", "amount": 500000, "category": "food", "memo": "정렬테스트", "tags": ["정렬"]}
-{"id": "TX-002", "type": "expense", "date": "2026-12-31", "amount": 15000, "category": "식비", "memo": "점심 식사", "tags": ["점심"]}
-{"id": "TX-8515f63f-10f0-435e-a78c-417da0748451", "type": "income", "date": "2026-12-31", "amount": 1, "category": "product", "memo": "정렬테스트4", "tags": ["정렬테스트4"]}
-{"id": "TX-f926b99f-08e4-496f-8d5b-1f48fe8783e0", "type": "income", "date": "2026-12-30", "amount": 10000000, "category": "food", "memo": "정렬테스트3", "tags": ["정렬테스트3"]}
-{"id": "TX-003", "type": "expense", "date": "2026-12-30", "amount": 45000, "category": "교통", "memo": "주유비", "tags": ["자동차"]}
-{"id": "TX-004", "type": "expense", "date": "2026-12-29", "amount": 120000, "category": "쇼핑", "memo": "겨울 옷 구매", "tags": ["의류"]}
-{"id": "TX-005", "type": "expense", "date": "2026-12-28", "amount": 12000, "category": "식비", "memo": "저녁 식사", "tags": ["저녁"]}
-{"id": "TX-006", "type": "income", "date": "2026-12-25", "amount": 50000, "category": "부수입", "memo": "중고 물품 판매", "tags": ["중고거래"]}
-{"id": "TX-007", "type": "expense", "date": "2026-12-25", "amount": 30000, "category": "문화생활", "memo": "영화 관람", "tags": ["영화"]}
-{"id": "TX-008", "type": "expense", "date": "2026-12-22", "amount": 8000, "category": "식비", "memo": "카페 음료", "tags": ["카페"]}
-{"id": "TX-009", "type": "expense", "date": "2026-12-20", "amount": 65000, "category": "교통", "memo": "대중교통 충전", "tags": ["교통카드"]}
-{"id": "TX-010", "type": "expense", "date": "2026-12-15", "amount": 25000, "category": "생활용품", "memo": "세제 및 휴지 구매", "tags": ["생필품"]}
-{"id": "TX-011", "type": "expense", "date": "2026-11-30", "amount": 18000, "category": "식비", "memo": "외식", "tags": ["외식"]}
-{"id": "TX-012", "type": "income", "date": "2026-11-25", "amount": 200000, "category": "부수입", "memo": "프로젝트 수익", "tags": ["부수입"]}
-{"id": "TX-013", "type": "expense", "date": "2026-11-20", "amount": 90000, "category": "쇼핑", "memo": "운동화 구매", "tags": ["신발"]}
-{"id": "TX-014", "type": "expense", "date": "2026-10-31", "amount": 50000, "category": "문화생활", "memo": "공연 관람", "tags": ["공연"]}
-{"id": "TX-015", "type": "expense", "date": "2026-10-15", "amount": 35000, "category": "식비", "memo": "식료품 구매", "tags": ["장보기"]}
-{"id": "TX-001", "type": "income", "date": "2012-12-31", "amount": 3000000, "category": "food", "memo": "12월 월급", "tags": ["월급", "정기수입"]}
+{"id": "TX-a160164d-2e7e-452b-b413-458c944b8084", "type": "income", "date": "2026-12-31", "amount": 3000000, "category": "food", "memo": "12월 월급", "tags": ["월급"], "created_at": "2027-01-01T18:35:39.229264"}
+{"id": "TX-d366ce99-a061-43b4-823d-d2ef3748c7c4", "type": "income", "date": "2026-12-31", "amount": 1, "category": "1234", "memo": "정렬1", "tags": ["정렬1"], "created_at": "2027-01-01T18:35:39.229264"}
+{"id": "TX-545f4825-0d4a-4b4c-8607-9c5d6e47b93b", "type": "income", "date": "2026-12-31", "amount": 3000000, "category": "food", "memo": "12월 월급", "tags": ["월급"], "created_at": "2027-01-01T18:35:30.491610"}
+{"id": "TX-dd1fa5bc-e768-4d40-b36a-2f9a5a85876e", "type": "income", "date": "2026-12-31", "amount": 1, "category": "1234", "memo": "정렬1", "tags": ["정렬1"], "created_at": "2027-01-01T18:35:30.491610"}
+{"id": "TX-af0a6281-1d0e-4d7f-94d8-21d7481f2d2a", "type": "income", "date": "2026-12-30", "amount": 600, "category": "1234", "memo": "정렬4", "tags": ["정렬4"], "created_at": "2027-01-01T18:35:39.229264"}
+{"id": "TX-e5663fbb-7984-4c5c-a1dc-3551f4569f56", "type": "expense", "date": "2026-12-30", "amount": 45000, "category": "product", "memo": "주유비", "tags": ["자동차"], "created_at": "2027-01-01T18:35:39.229264"}
+{"id": "TX-3324da6e-4fa0-48fc-8a13-08e5e443e663", "type": "income", "date": "2026-12-30", "amount": 600, "category": "1234", "memo": "정렬4", "tags": ["정렬4"], "created_at": "2027-01-01T18:35:30.491610"}
+{"id": "TX-d094e7d8-88e2-4912-9a0e-deed662fa12b", "type": "expense", "date": "2026-12-30", "amount": 45000, "category": "product", "memo": "주유비", "tags": ["자동차"], "created_at": "2027-01-01T18:35:30.491610"}
+{"id": "TX-1358afee-60ee-40b3-86b3-c54cdd933f54", "type": "income", "date": "2026-12-29", "amount": 100, "category": "food", "memo": "정렬1", "tags": ["정렬1"], "created_at": "2027-01-01T18:35:39.229264"}
+{"id": "TX-993398e9-408a-43c6-93be-9c62bc67d762", "type": "expense", "date": "2026-12-29", "amount": 120000, "category": "food", "memo": "겨울 옷 구매", "tags": ["의류"], "created_at": "2027-01-01T18:35:39.229264"}
+{"id": "TX-aac7f246-181e-47c5-b6e4-915abac6c8eb", "type": "income", "date": "2026-12-29", "amount": 100, "category": "food", "memo": "정렬1", "tags": ["정렬1"], "created_at": "2027-01-01T18:35:30.491610"}
+{"id": "TX-941c3cee-0b83-4cfc-b64c-eb1a578d5dd5", "type": "expense", "date": "2026-12-29", "amount": 120000, "category": "food", "memo": "겨울 옷 구매", "tags": ["의류"], "created_at": "2027-01-01T18:35:30.491610"}
+{"id": "TX-f9141fae-711a-4d0c-9d39-2a784b3841cc", "type": "expense", "date": "2026-12-25", "amount": 30000, "category": "food", "memo": "영화 관람", "tags": ["영화"], "created_at": "2027-01-01T18:35:39.229264"}
+{"id": "TX-aa4d0846-23ef-46d9-a7e3-a98f10c1e569", "type": "income", "date": "2026-12-25", "amount": 50000, "category": "product", "memo": "중고 물품 판매", "tags": ["중고거래"], "created_at": "2027-01-01T18:35:39.229264"}
+{"id": "TX-0c241ef4-f5e3-4e68-8945-d276657155b2", "type": "expense", "date": "2026-12-25", "amount": 30000, "category": "food", "memo": "영화 관람", "tags": ["영화"], "created_at": "2027-01-01T18:35:30.491610"}
+{"id": "TX-79d78d73-1c31-42ec-895e-0308249d97a1", "type": "income", "date": "2026-12-25", "amount": 50000, "category": "product", "memo": "중고 물품 판매", "tags": ["중고거래"], "created_at": "2027-01-01T18:35:30.491610"}
+{"id": "TX-772e9f41-3947-4bf3-ae98-b731a3ade07f", "type": "expense", "date": "2026-12-22", "amount": 8000, "category": "product", "memo": "카페 음료", "tags": ["카페"], "created_at": "2027-01-01T18:35:39.231269"}
+{"id": "TX-04c0a09c-19c2-482f-a3dd-806aed3fd2c7", "type": "expense", "date": "2026-12-22", "amount": 8000, "category": "product", "memo": "카페 음료", "tags": ["카페"], "created_at": "2027-01-01T18:35:30.491610"}

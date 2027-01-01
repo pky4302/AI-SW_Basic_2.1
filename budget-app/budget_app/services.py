@@ -493,7 +493,8 @@ class ExportService:
                     "category",
                     "amount",
                     "memo",
-                    "tags"
+                    "tags",
+                    "crated_at"
                 ]
             )
 
@@ -514,7 +515,8 @@ class ExportService:
                         transaction.category,
                         transaction.amount,
                         transaction.memo,
-                        ",".join(transaction.tags)
+                        ",".join(transaction.tags),
+                        transaction.created_at
                     ]
                 )
 
@@ -593,7 +595,8 @@ class ImportService:
                                 tag.strip()
                                 for tag in row.get("tags", "").split(",")
                                 if tag.strip()
-                            ]
+                            ],
+                            created_at=row.get("created_at") or datetime.now().isoformat()
                         )
 
                         new_transactions.append(transaction)
