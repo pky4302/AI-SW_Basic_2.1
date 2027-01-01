@@ -287,16 +287,20 @@ class BudgetCLI:
 
         print("\n[거래 목록]")
 
-        for transaction in transactions:
-            print(
-                f"{transaction.id} | "
-                f"{transaction.date} | "
-                f"{transaction.type} | "
-                f"{transaction.category} | "
-                f"{transaction.amount} | "
-                f"{transaction.memo} | "
-                f"{', '.join(transaction.tags)} | "
-            )
+        try:
+            for transaction in transactions:
+                print(
+                    f"{transaction.id} | "
+                    f"{transaction.date} | "
+                    f"{transaction.type} | "
+                    f"{transaction.category} | "
+                    f"{transaction.amount} | "
+                    f"{transaction.memo} | "
+                    f"{', '.join(transaction.tags)} | "
+                )
+
+        except ValueError as error:
+            print(f"[오류] {error}")
 
     #검색결과조회
     def search_transactions(self, args):
@@ -313,21 +317,26 @@ class BudgetCLI:
 
         found = False
 
-        for transaction in transactions:
-            found = True
+        try:
+            for transaction in transactions:
+                found = True
 
-            print(
-                f"{transaction.id} | "
-                f"{transaction.date} | "
-                f"{transaction.type} | "
-                f"{transaction.category} | "
-                f"{transaction.amount} | "
-                f"{transaction.memo} | "
-                f"{', '.join(transaction.tags)}"
-            )
+                print(
+                    f"{transaction.id} | "
+                    f"{transaction.date} | "
+                    f"{transaction.type} | "
+                    f"{transaction.category} | "
+                    f"{transaction.amount} | "
+                    f"{transaction.memo} | "
+                    f"{', '.join(transaction.tags)}"
+                )
 
-            if not found:
-                print("검색 결과가 없습니다.")
+        except ValueError as error:
+            print(f"[오류] {error}")
+            return
+
+        if not found:
+            print("검색 결과가 없습니다.")
 
     #거래수정
     def update_transaction(self, transaction_id: str):
@@ -459,7 +468,11 @@ class BudgetCLI:
 
     #월별요약출력
     def show_summary(self, month: str, top_n: int):
-        summary = self.summary_service.get_summary(month, top_n)
+        try:
+            summary = self.summary_service.get_summary(month, top_n)
+        except ValueError as error:
+            print(f"[오류] {error}")
+            return
 
         print(f"\n[{summary['month']} 월별 요약]")
 
@@ -478,16 +491,16 @@ class BudgetCLI:
             if summary["budget_exceeded"]:
                 print("[경고] 월 예산을 초과했습니다.")
 
-            print(f"\n[지출 TOP {top_n}]")
+        print(f"\n[지출 TOP {top_n}]")
 
-            if summary["top_categories"]:
-                for rank, (category, amount) in enumerate(
-                    summary["top_categories"],
-                    start=1
-                ):
-                    print(f"{rank}. {category}: {amount:,}원")
-            else:
-                print("지출 내역이 없습니다.")
+        if summary["top_categories"]:
+            for rank, (category, amount) in enumerate(
+                summary["top_categories"],
+                start=1
+            ):
+                print(f"{rank}. {category}: {amount:,}원")
+        else:
+            print("지출 내역이 없습니다.")
 
     #예산설정
     def set_budget(self, month: str, amount: int):

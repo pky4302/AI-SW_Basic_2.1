@@ -330,6 +330,21 @@ class SummaryService:
 
     #월별요약결과
     def get_summary(self, month: str, top_n: int = 3) -> dict:
+
+        if not isinstance(month, str):
+            raise ValueError("조회 월은 문자열이어야 합니다.")
+
+        try:
+            datetime.strptime(month, "%Y-%m")
+        except ValueError:
+            raise ValueError("월 형식이 올바르지 않습니다. (YYYY-MM)")
+
+        if not isinstance(top_n, int) or isinstance(top_n, bool):
+            raise ValueError("TOP N은 정수로 입력해야 합니다.")
+
+        if top_n <= 0:
+            raise ValueError("TOP N은 1 이상이어야 합니다.")
+
         income, expense = self.calculate_totals(month)
 
         budget = self.repository.get_budget(month)
@@ -363,6 +378,12 @@ class TransactionListService:
 
     def get_transactions(self, limit: int = 10) -> Iterator[Transaction]:
 
+        if not isinstance(limit, int) or isinstance(limit, bool):
+            raise ValueError("조회 개수는 정수로 입력해야 합니다.")
+
+        if limit <= 0:
+            raise ValueError("조회 개수는 1 이상이어야 합니다.")
+
         count = 0
 
         for transaction in self.repository.load_transactions():
@@ -386,6 +407,31 @@ class TransactionSearchService:
             keyword: str | None = None,
             tag: str | None = None 
     ) -> Iterator[Transaction]:
+
+        if start_date is not None:
+            try:
+                datetime.strptime(start_date, "%Y-%m-%d")
+            except ValueError:
+                raise ValueError("시작 날짜 형식이 올바르지 않습니다. (YYYY-MM-DD)")
+
+        if end_date is not None:
+            try:
+                datetime.strptime(end_date, "%Y-%m-%d")
+            except ValueError:
+                raise ValueError("종료 날짜 형식이 올바르지 않습니다. (YYYY-MM-DD)")
+            
+        if start_date and end_date and start_date > end_date:
+            raise ValueError("시작 날짜는 종료 날짜보다 늦을 수 없습니다.")
+
+        if category is not None:
+            if not self.repository.category_exists(category):
+                raise ValueError(f"등록되지 않은 카테고리입니다: {category}")
+
+        if transaction_type is not None:
+            if transaction_type not in ("income", "expense"):
+                raise ValueError("거래 타입은 income 또는 expense만 입력할 수 있습니다.")
+
+        
 
         for transaction in self.repository.load_transactions():
             if start_date and transaction.date < start_date:

@@ -1,17 +1,15 @@
-{"id": "TX-b1046e2e-65af-4598-a42f-7afe8057f9e7", "type": "income", "date": "2027-01-01", "amount": 10, "category": "product", "memo": "test", "tags": ["test"]}
-{"id": "dummy-012", "type": "expense", "date": "2026-12-28", "amount": 30000, "category": "식비", "memo": "연말 모임", "tags": ["모임", "외식"]}
-{"id": "dummy-011", "type": "expense", "date": "2026-12-25", "amount": 70000, "category": "문화생활", "memo": "영화 및 공연 관람", "tags": ["문화", "여가"]}
-{"id": "dummy-010", "type": "expense", "date": "2026-12-22", "amount": 25000, "category": "식비", "memo": "점심 식사", "tags": ["점심"]}
-{"id": "dummy-009", "type": "expense", "date": "2026-12-20", "amount": 120000, "category": "쇼핑", "memo": "생활용품 구매", "tags": ["생활용품"]}
-{"id": "dummy-008", "type": "expense", "date": "2026-12-18", "amount": 65000, "category": "교통비", "memo": "택시 이용", "tags": ["교통", "택시"]}
-{"id": "dummy-007", "type": "expense", "date": "2026-12-15", "amount": 18000, "category": "식비", "memo": "카페 및 간식", "tags": ["간식"]}
-{"id": "dummy-006", "type": "expense", "date": "2026-12-12", "amount": 85000, "category": "쇼핑", "memo": "겨울 옷 구매", "tags": ["의류", "쇼핑"]}
-{"id": "dummy-005", "type": "income", "date": "2026-12-10", "amount": 500000, "category": "부수입", "memo": "프로젝트 수입", "tags": ["부수입"]}
-{"id": "dummy-004", "type": "expense", "date": "2026-12-05", "amount": 35000, "category": "식비", "memo": "친구와 저녁 식사", "tags": ["저녁", "외식"]}
-{"id": "dummy-003", "type": "expense", "date": "2026-12-03", "amount": 45000, "category": "교통비", "memo": "대중교통 충전", "tags": ["교통"]}
-{"id": "dummy-002", "type": "expense", "date": "2026-12-02", "amount": 1000, "category": "food", "memo": "저녁", "tags": ["저녁", "집밥"]}
-{"id": "TX-7ad9e905-b1c8-4ec6-8ece-251f259df089", "type": "expense", "date": "2026-10-28", "amount": 30000, "category": "product", "memo": "저녁", "tags": ["dinner"]}
-{"id": "TX-46c21bee-4186-4064-a779-917764d77a41", "type": "expense", "date": "2026-10-28", "amount": 30000, "category": "product", "memo": "저녁", "tags": ["dinner"]}
-{"id": "TX-a6ce0b36-283c-4553-a352-1aa4f633ffe5", "type": "expense", "date": "2026-10-28", "amount": 30000, "category": "product", "memo": "저녁", "tags": ["dinner"]}
-{"id": "TX-964162a3-3aa7-4ec9-aeec-d27150033c2e", "type": "expense", "date": "2026-10-26", "amount": 15000, "category": "product", "memo": "점심", "tags": ["meal"]}
-{"id": "TX-e22b7f80-06aa-47eb-8b15-80984bc31f6c", "type": "expense", "date": "2026-10-26", "amount": 15000, "category": "product", "memo": "점심", "tags": ["meal"]}
+{"id":"TX-001","type":"income","date":"2026-12-31","amount":3000000,"category":"급여","memo":"12월 월급","tags":["월급","정기수입"]}
+{"id":"TX-002","type":"expense","date":"2026-12-31","amount":15000,"category":"식비","memo":"점심 식사","tags":["점심"]}
+{"id":"TX-003","type":"expense","date":"2026-12-30","amount":45000,"category":"교통","memo":"주유비","tags":["자동차"]}
+{"id":"TX-004","type":"expense","date":"2026-12-29","amount":120000,"category":"쇼핑","memo":"겨울 옷 구매","tags":["의류"]}
+{"id":"TX-005","type":"expense","date":"2026-12-28","amount":12000,"category":"식비","memo":"저녁 식사","tags":["저녁"]}
+{"id":"TX-006","type":"income","date":"2026-12-25","amount":50000,"category":"부수입","memo":"중고 물품 판매","tags":["중고거래"]}
+{"id":"TX-007","type":"expense","date":"2026-12-25","amount":30000,"category":"문화생활","memo":"영화 관람","tags":["영화"]}
+{"id":"TX-008","type":"expense","date":"2026-12-22","amount":8000,"category":"식비","memo":"카페 음료","tags":["카페"]}
+{"id":"TX-009","type":"expense","date":"2026-12-20","amount":65000,"category":"교통","memo":"대중교통 충전","tags":["교통카드"]}
+{"id":"TX-010","type":"expense","date":"2026-12-15","amount":25000,"category":"생활용품","memo":"세제 및 휴지 구매","tags":["생필품"]}
+{"id":"TX-011","type":"expense","date":"2026-11-30","amount":18000,"category":"식비","memo":"외식","tags":["외식"]}
+{"id":"TX-012","type":"income","date":"2026-11-25","amount":200000,"category":"부수입","memo":"프로젝트 수익","tags":["부수입"]}
+{"id":"TX-013","type":"expense","date":"2026-11-20","amount":90000,"category":"쇼핑","memo":"운동화 구매","tags":["신발"]}
+{"id":"TX-014","type":"expense","date":"2026-10-31","amount":50000,"category":"문화생활","memo":"공연 관람","tags":["공연"]}
+{"id":"TX-015","type":"expense","date":"2026-10-15","amount":35000,"category":"식비","memo":"식료품 구매","tags":["장보기"]}

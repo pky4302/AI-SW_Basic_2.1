@@ -1,6 +1,6 @@
 date,type,category,amount,memo,tags
 
-2026-10-26,expense,product,15000,점심,meal
+2026-12-26,expense,product,15000,점심,meal
 2026-10-27,expense,product,-5000,잘못된 금액,test
 2026-13-40,expense,product,20000,잘못된 날짜,test
-2026-10-28,expense,product,30000,저녁,dinner
+2026-12-28,expense,product,30000,저녁,dinner
